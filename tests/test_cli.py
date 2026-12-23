@@ -153,6 +153,24 @@ def test_video_display(runner, mock_video_info):
         assert "BV1test123" in result.output
 
 
+def test_video_display_treats_markup_in_api_text_as_literal(runner, mock_video_info):
+    # Titles/descriptions/names come from the API and are attacker-controlled:
+    # Rich must not parse them as markup. A stray closing tag used to crash
+    # the command with MarkupError, and [link=...] rendered a clickable
+    # terminal hyperlink chosen by the uploader.
+    mock_video_info["title"] = "x [/bold] [link=https://example.com]click[/link]"
+    mock_video_info["desc"] = "[red]not red[/red]"
+    mock_video_info["owner"] = {"mid": 1, "name": "[/cyan]evil"}
+    with patch("bili_cli.commands.common.get_credential", return_value=None), \
+         patch("bili_cli.client.extract_bvid", return_value="BV1test123"), \
+         patch("bili_cli.client.get_video_info", new_callable=AsyncMock, return_value=mock_video_info):
+        result = runner.invoke(cli, ["video", "BV1test123"])
+        assert result.exit_code == 0, result.output
+        assert "[/bold]" in result.output
+        assert "[link=https://example.com]click[/link]" in result.output
+        assert "[red]not red[/red]" in result.output
+
+
 def test_video_does_not_load_optional_credential_when_no_optional_section(runner, mock_video_info):
     with patch("bili_cli.commands.common.get_credential", return_value=None) as mock_get_cred, \
          patch("bili_cli.client.extract_bvid", return_value="BV1test123"), \

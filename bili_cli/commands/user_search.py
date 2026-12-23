@@ -32,7 +32,7 @@ def _resolve_uid(uid_or_name: str) -> int:
     except (TypeError, ValueError):
         common.exit_error(f"搜索结果 UID 非法: {uid_raw}", code="upstream_error")
 
-    common.console.print(f"[dim]🔍 匹配到: {results[0].get('uname', '')} (UID: {uid})[/dim]\n")
+    common.console.print(f"[dim]🔍 匹配到: {common.escape_markup(results[0].get('uname', ''))} (UID: {uid})[/dim]\n")
     return uid
 
 
@@ -85,7 +85,7 @@ def user(uid_or_name: str, as_json: bool, as_yaml: bool):
     following = relation.get("following", 0)
 
     common.console.print(Panel(
-        f"👤 [bold]{info.get('name', '')}[/bold]  (UID: {uid})\n"
+        f"👤 [bold]{common.escape_markup(info.get('name', ''))}[/bold]  (UID: {uid})\n"
         f"⭐ Level {info.get('level', '?')}  |  "
         f"👥 粉丝 {common.format_count(follower)}  |  "
         f"🔔 关注 {common.format_count(following)}",
@@ -95,7 +95,7 @@ def user(uid_or_name: str, as_json: bool, as_yaml: bool):
 
     sign = info.get("sign", "").strip()
     if sign:
-        common.console.print(f"[dim]{sign}[/dim]")
+        common.console.print(f"[dim]{common.escape_markup(sign)}[/dim]")
 
 
 @click.command(name="user-videos")
@@ -136,8 +136,8 @@ def user_videos(uid_or_name: str, count: int, as_json: bool, as_yaml: bool):
         length_str = _format_video_length(v.get("length", "0"))
         table.add_row(
             str(i),
-            v.get("bvid", ""),
-            v.get("title", "")[:40],
+            common.escape_markup(v.get("bvid", "")),
+            common.escape_markup(v.get("title", "")[:40]),
             length_str,
             common.format_count(v.get("play", 0)),
         )
@@ -165,10 +165,10 @@ def search(keyword: str, search_type: str, page: int, count: int, as_json: bool,
 
         display_results = [v for v in results if v.get("bvid")]
         if not display_results:
-            common.console.print(f"[yellow]未找到与 '{keyword}' 相关的视频[/yellow]")
+            common.console.print(f"[yellow]未找到与 '{common.escape_markup(keyword)}' 相关的视频[/yellow]")
             return
 
-        table = Table(title=f"🔍 视频搜索: {keyword}", border_style="blue")
+        table = Table(title=f"🔍 视频搜索: {common.escape_markup(keyword)}", border_style="blue")
         table.add_column("#", style="dim", width=4)
         table.add_column("BV号", style="cyan", width=14)
         table.add_column("标题", max_width=40)
@@ -180,11 +180,11 @@ def search(keyword: str, search_type: str, page: int, count: int, as_json: bool,
             title = re.sub(r'<[^>]+>', '', v.get("title", ""))[:40]
             table.add_row(
                 str(i),
-                v.get("bvid", ""),
-                title,
-                v.get("author", "")[:12],
+                common.escape_markup(v.get("bvid", "")),
+                common.escape_markup(title),
+                common.escape_markup(v.get("author", "")[:12]),
                 common.format_count(v.get("play", 0)),
-                v.get("duration", ""),
+                common.escape_markup(v.get("duration", "")),
             )
 
         common.console.print(table)
@@ -195,10 +195,10 @@ def search(keyword: str, search_type: str, page: int, count: int, as_json: bool,
             return
 
         if not results:
-            common.console.print(f"[yellow]未找到与 '{keyword}' 相关的用户[/yellow]")
+            common.console.print(f"[yellow]未找到与 '{common.escape_markup(keyword)}' 相关的用户[/yellow]")
             return
 
-        table = Table(title=f"🔍 搜索: {keyword}", border_style="blue")
+        table = Table(title=f"🔍 搜索: {common.escape_markup(keyword)}", border_style="blue")
         table.add_column("UID", style="cyan", width=12)
         table.add_column("用户名", width=20)
         table.add_column("粉丝", width=10, justify="right")
@@ -209,10 +209,10 @@ def search(keyword: str, search_type: str, page: int, count: int, as_json: bool,
             usign = u.get("usign", "")
             table.add_row(
                 str(u.get("mid", "")),
-                u.get("uname", ""),
+                common.escape_markup(u.get("uname", "")),
                 common.format_count(u.get("fans", 0)),
                 str(u.get("videos", 0)),
-                usign[:40] if usign else "",
+                common.escape_markup(usign[:40]) if usign else "",
             )
 
         common.console.print(table)

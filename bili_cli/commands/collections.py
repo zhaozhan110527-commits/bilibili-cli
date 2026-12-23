@@ -125,7 +125,7 @@ def favorites(fav_id: int | None, page: int, as_json: bool, as_yaml: bool):
         for f in fav_list:
             table.add_row(
                 str(f.get("id", "")),
-                f.get("title", ""),
+                common.escape_markup(f.get("title", "")),
                 str(f.get("media_count", 0)),
             )
 
@@ -165,9 +165,9 @@ def favorites(fav_id: int | None, page: int, as_json: bool, as_yaml: bool):
             upper = m.get("upper", {})
             table.add_row(
                 str(i),
-                m.get("bvid", ""),
-                (m.get("title", "") or "")[:40],
-                (upper.get("name", "") or "")[:12],
+                common.escape_markup(m.get("bvid", "")),
+                common.escape_markup((m.get("title", "") or "")[:40]),
+                common.escape_markup((upper.get("name", "") or "")[:12]),
                 common.format_duration(m.get("duration", 0)),
             )
 
@@ -222,8 +222,8 @@ def following(page: int, as_json: bool, as_yaml: bool):
         table.add_row(
             str(i),
             str(u.get("mid", "")),
-            u.get("uname", ""),
-            (u.get("sign", "") or "")[:40],
+            common.escape_markup(u.get("uname", "")),
+            common.escape_markup((u.get("sign", "") or "")[:40]),
         )
 
     common.console.print(table)
@@ -283,9 +283,9 @@ def history(page: int, count: int, as_json: bool, as_yaml: bool):
             view_time = "-"
         table.add_row(
             str(i),
-            history_info.get("bvid") or v.get("bvid", "") or str(history_info.get("oid", "")),
-            (v.get("title", "") or v.get("name", ""))[:36],
-            (owner.get("name", "") or v.get("author_name", "") or v.get("author", ""))[:12],
+            common.escape_markup(history_info.get("bvid") or v.get("bvid", "") or str(history_info.get("oid", ""))),
+            common.escape_markup((v.get("title", "") or v.get("name", ""))[:36]),
+            common.escape_markup((owner.get("name", "") or v.get("author_name", "") or v.get("author", ""))[:12]),
             view_time,
         )
 
@@ -330,9 +330,9 @@ def watch_later(as_json: bool, as_yaml: bool):
         owner = v.get("owner", {})
         table.add_row(
             str(i),
-            v.get("bvid", ""),
-            v.get("title", "")[:36],
-            owner.get("name", "")[:12],
+            common.escape_markup(v.get("bvid", "")),
+            common.escape_markup(v.get("title", "")[:36]),
+            common.escape_markup(owner.get("name", "")[:12]),
             common.format_duration(v.get("duration", 0)),
         )
 
@@ -398,18 +398,18 @@ def feed(offset: str, as_json: bool, as_yaml: bool):
         comment_count = comment_info.get("count", 0) if comment_info else 0
         like_count = like_info.get("count", 0) if like_info else 0
 
-        common.console.print(f"  [cyan]{name}[/cyan]  [dim]{pub_time}[/dim]")
+        common.console.print(f"  [cyan]{common.escape_markup(name)}[/cyan]  [dim]{common.escape_markup(pub_time)}[/dim]")
         if title:
-            common.console.print(f"  📺 {title}")
+            common.console.print(f"  📺 {common.escape_markup(title)}")
         if text:
-            common.console.print(f"  {text[:100]}")
+            common.console.print(f"  {common.escape_markup(text[:100])}")
         if comment_count or like_count:
             common.console.print(f"  [dim]👍 {like_count}  💬 {comment_count}[/dim]")
         common.console.print()
 
     next_offset = data.get("next_offset") or data.get("offset")
     if next_offset not in ("", None):
-        common.console.print(f"[dim]下一页：bili feed --offset {next_offset}[/dim]")
+        common.console.print(f"[dim]下一页：bili feed --offset {common.escape_markup(next_offset)}[/dim]")
 
 
 @click.command(name="my-dynamics")
@@ -463,13 +463,13 @@ def my_dynamics(offset: int, need_top: bool, count: int, as_json: bool, as_yaml:
         ts = _extract_dynamic_timestamp(card)
         pub_time = datetime.fromtimestamp(ts).strftime("%m-%d %H:%M") if ts > 0 else "-"
         text = _extract_dynamic_text(card)[:60] or "-"
-        table.add_row(str(idx), str(dynamic_id), pub_time, text)
+        table.add_row(str(idx), str(dynamic_id), common.escape_markup(pub_time), common.escape_markup(text))
 
     common.console.print(table)
 
     next_offset = data.get("next_offset") or data.get("offset")
     if next_offset not in ("", None, offset):
-        common.console.print(f"\n[dim]下一页：bili my-dynamics --offset {next_offset}[/dim]")
+        common.console.print(f"\n[dim]下一页：bili my-dynamics --offset {common.escape_markup(next_offset)}[/dim]")
 
 
 @click.command(name="dynamic-post")
@@ -510,7 +510,7 @@ def dynamic_post(text: str | None, from_file: Path | None, as_json: bool, as_yam
         return
 
     if dynamic_id:
-        common.console.print(f"[green]✅ 已发布动态: {dynamic_id}[/green]")
+        common.console.print(f"[green]✅ 已发布动态: {common.escape_markup(dynamic_id)}[/green]")
     else:
         common.console.print("[green]✅ 已发布动态[/green]")
 

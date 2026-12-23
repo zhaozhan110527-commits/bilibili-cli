@@ -8,7 +8,7 @@ import tempfile
 
 import click
 
-from .common import console, exit_error, extract_bvid_or_exit, get_credential, run_or_exit
+from .common import console, escape_markup, exit_error, extract_bvid_or_exit, get_credential, run_or_exit
 
 DEFAULT_TMP_DIR = os.path.join(tempfile.gettempdir(), "bilibili-cli")
 
@@ -51,7 +51,7 @@ def audio(bv_or_url: str, segment: int, no_split: bool, output: str | None):
     duration = info.get("duration", 0)
     safe_title = _sanitize_filename(title)
 
-    console.print(f"[bold]🎵 {title}[/bold]  ({_format_time(duration)})")
+    console.print(f"[bold]🎵 {escape_markup(title)}[/bold]  ({_format_time(duration)})")
 
     # 2. Get audio stream URL
     console.print("[dim]获取音频流地址...[/dim]")
@@ -69,7 +69,7 @@ def audio(bv_or_url: str, segment: int, no_split: bool, output: str | None):
         console.print("[dim]下载音频中...[/dim]")
         nbytes = run_or_exit(client.download_audio(audio_urls, out_file), "下载音频")
         size_mb = nbytes / (1024 * 1024)
-        console.print(f"[green]✅ 音频已保存: {out_file} ({size_mb:.1f} MB)[/green]")
+        console.print(f"[green]✅ 音频已保存: {escape_markup(out_file)} ({size_mb:.1f} MB)[/green]")
     else:
         # Download to temp file, then split
         os.makedirs(out_dir, exist_ok=True)
@@ -90,11 +90,11 @@ def audio(bv_or_url: str, segment: int, no_split: bool, output: str | None):
                 os.unlink(tmp_path)
 
         console.print(f"[green]✅ 切分完成: {len(segments)} 段 (每段 ~{segment}s)[/green]")
-        console.print(f"[green]   输出目录: {out_dir}[/green]")
+        console.print(f"[green]   输出目录: {escape_markup(out_dir)}[/green]")
         for _i, seg in enumerate(segments):
             basename = os.path.basename(seg)
             size_kb = os.path.getsize(seg) / 1024
-            console.print(f"[dim]   {basename}  ({size_kb:.0f} KB)[/dim]")
+            console.print(f"[dim]   {escape_markup(basename)}  ({size_kb:.0f} KB)[/dim]")
 
 
 def _format_time(seconds: int) -> str:

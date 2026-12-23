@@ -39,7 +39,7 @@ def status(as_json: bool, as_yaml: bool):
         payload = common.error_payload("not_authenticated", "未登录。使用 bili login 登录。")
         if common.emit_structured(payload, output_format):
             raise SystemExit(1) from None
-        common.print_login_required("未登录。使用 [bold]bili login[/bold] 登录。")
+        common.print_login_required("未登录。使用 bili login 登录。")
         sys.exit(1)
 
     from .. import client
@@ -61,7 +61,7 @@ def status(as_json: bool, as_yaml: bool):
     def render() -> None:
         name = info.get("name", "unknown")
         uid = info.get("mid", "unknown")
-        common.console.print(f"[green]✅ 已登录：[bold]{name}[/bold]  (UID: {uid})[/green]")
+        common.console.print(f"[green]✅ 已登录：[bold]{common.escape_markup(name)}[/bold]  (UID: {common.escape_markup(uid)})[/green]")
 
     if common.emit_or_print(payload, output_format, render):
         return
@@ -80,7 +80,7 @@ def whoami(as_json: bool, as_yaml: bool):
         payload = common.error_payload("not_authenticated", "未登录。使用 bili login 登录。")
         if common.emit_structured(payload, output_format):
             raise SystemExit(1) from None
-        common.print_login_required("未登录。使用 [bold]bili login[/bold] 登录。")
+        common.print_login_required("未登录。使用 bili login 登录。")
         sys.exit(1)
 
     try:
@@ -113,12 +113,12 @@ def whoami(as_json: bool, as_yaml: bool):
         sign = info.get("sign", "").strip()
 
         lines = [
-            f"👤 [bold]{name}[/bold]  (UID: {uid})",
+            f"👤 [bold]{common.escape_markup(name)}[/bold]  (UID: {common.escape_markup(uid)})",
             f"⭐ Level {level}  |  🪙 硬币 {coins}{vip_label}",
             f"👥 粉丝 {common.format_count(follower)}  |  🔔 关注 {common.format_count(following)}",
         ]
         if sign:
-            lines.append(f"📝 {sign}")
+            lines.append(f"📝 {common.escape_markup(sign)}")
 
         common.console.print(Panel(
             "\n".join(lines),

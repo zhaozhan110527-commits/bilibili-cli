@@ -15,8 +15,21 @@ from typing import NoReturn
 import click
 import yaml
 from rich.console import Console
+from rich.markup import escape as _rich_escape
 
 console = Console(stderr=True)
+
+
+def escape_markup(value: object) -> str:
+    """Escape API/user text so Rich renders it literally, not as markup.
+
+    Titles, names, comments and error strings are attacker-controlled: an
+    unescaped ``[/bold]`` crashes rendering with MarkupError and an
+    unescaped ``[link=https://...]`` becomes a clickable terminal hyperlink
+    chosen by the uploader. Every external string interpolated into a
+    console.print/Table/Panel must go through here.
+    """
+    return _rich_escape(str(value))
 OutputFormat = str | None
 _OUTPUT_ENV = "OUTPUT"
 _SCHEMA_VERSION = "1"
@@ -109,7 +122,7 @@ def exit_error(message: str, *, code: str = "api_error", details: object | None 
     output_format = None if as_json and as_yaml else resolve_output_format(as_json=as_json, as_yaml=as_yaml)
     if emit_structured(error_payload(code, message, details=details), output_format):
         sys.exit(1)
-    console.print(f"[red]❌ {message}[/red]")
+    console.print(f"[red]❌ {escape_markup(message)}[/red]")
     sys.exit(1)
 
 

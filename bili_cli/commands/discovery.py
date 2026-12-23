@@ -49,9 +49,9 @@ def hot_cmd(page: int, count: int, as_json: bool, as_yaml: bool):
         stat = v.get("stat", {})
         table.add_row(
             str(i),
-            v.get("bvid", ""),
-            v.get("title", "")[:36],
-            owner.get("name", "")[:12],
+            common.escape_markup(v.get("bvid", "")),
+            common.escape_markup(v.get("title", "")[:36]),
+            common.escape_markup(owner.get("name", "")[:12]),
             common.format_count(stat.get("view", 0)),
             common.format_count(stat.get("like", 0)),
         )
@@ -99,11 +99,11 @@ def rank_cmd(day: str, count: int, as_json: bool, as_yaml: bool):
         stat = v.get("stat", {})
         table.add_row(
             str(i),
-            v.get("bvid", ""),
-            v.get("title", "")[:36],
-            owner.get("name", "")[:12],
+            common.escape_markup(v.get("bvid", "")),
+            common.escape_markup(v.get("title", "")[:36]),
+            common.escape_markup(owner.get("name", "")[:12]),
             common.format_count(stat.get("view", 0)),
-            str(v.get("score", "")),
+            common.escape_markup(v.get("score", "")),
         )
 
     common.console.print(table)

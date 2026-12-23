@@ -114,13 +114,13 @@ def video(
     stat = info.get("stat", {})
     owner = info.get("owner", {})
 
-    table = Table(title=f"📺 {info.get('title', bvid)}", show_header=False, border_style="blue")
+    table = Table(title=f"📺 {common.escape_markup(info.get('title', bvid))}", show_header=False, border_style="blue")
     table.add_column("Field", style="bold cyan", width=12)
     table.add_column("Value")
 
     table.add_row("BV号", bvid)
-    table.add_row("标题", info.get("title", ""))
-    table.add_row("UP主", f"{owner.get('name', '')}  (UID: {owner.get('mid', '')})")
+    table.add_row("标题", common.escape_markup(info.get("title", "")))
+    table.add_row("UP主", f"{common.escape_markup(owner.get('name', ''))}  (UID: {common.escape_markup(owner.get('mid', ''))})")
     table.add_row("时长", common.format_duration(info.get("duration", 0)))
     table.add_row("播放", common.format_count(stat.get("view", 0)))
     table.add_row("弹幕", common.format_count(stat.get("danmaku", 0)))
@@ -132,7 +132,7 @@ def video(
 
     desc = info.get("desc", "").strip()
     if desc:
-        table.add_row("简介", desc[:200])
+        table.add_row("简介", common.escape_markup(desc[:200]))
 
     common.console.print(table)
 
@@ -144,14 +144,14 @@ def video(
             display_content = subtitle_text
 
         if display_content:
-            common.console.print(display_content)
+            common.console.print(common.escape_markup(display_content))
         else:
             common.console.print("[yellow]⚠️  无字幕（可能需要登录或视频无字幕）[/yellow]")
 
     if ai:
         common.console.print("\n[bold]🤖 AI 总结:[/bold]\n")
         if ai_summary:
-            common.console.print(ai_summary)
+            common.console.print(common.escape_markup(ai_summary))
         else:
             common.console.print("[yellow]⚠️  该视频暂无 AI 总结[/yellow]")
 
@@ -165,8 +165,8 @@ def video(
                 content = c.get("content", {}).get("message", "")
                 likes = c.get("like", 0)
                 uname = member.get("uname", "")
-                common.console.print(f"  [cyan]{uname}[/cyan]  [dim](👍 {likes})[/dim]")
-                common.console.print(f"  {content[:120]}")
+                common.console.print(f"  [cyan]{common.escape_markup(uname)}[/cyan]  [dim](👍 {common.escape_markup(likes)})[/dim]")
+                common.console.print(f"  {common.escape_markup(content[:120])}")
                 common.console.print()
 
     if related:
@@ -184,9 +184,9 @@ def video(
                 rs = rv.get("stat", {})
                 table.add_row(
                     str(i),
-                    rv.get("bvid", ""),
-                    rv.get("title", "")[:40],
-                    ro.get("name", "")[:12],
+                    common.escape_markup(rv.get("bvid", "")),
+                    common.escape_markup(rv.get("title", "")[:40]),
+                    common.escape_markup(ro.get("name", "")[:12]),
                     common.format_count(rs.get("view", 0)),
                 )
             common.console.print(table)

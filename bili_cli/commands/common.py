@@ -19,6 +19,7 @@ from ..formatter import (  # noqa: F401
     emit_or_print,
     emit_structured,
     error_payload,
+    escape_markup,
     exit_error,
     format_count,
     format_duration,
@@ -78,7 +79,7 @@ def qr_login():
 def print_login_required(message: str | None = None):
     """Print a standard login-required warning message."""
     if message:
-        console.print(f"[yellow]⚠️  {message}[/yellow]")
+        console.print(f"[yellow]⚠️  {escape_markup(message)}[/yellow]")
         return
     console.print("[yellow]⚠️  需要登录。使用 [bold]bili login[/bold] 登录。[/yellow]")
 
@@ -117,9 +118,9 @@ def run_optional(coro, action: str):
     try:
         return run(coro)
     except BiliError as e:
-        console.print(f"[yellow]⚠️  {action}: {e}[/yellow]")
+        console.print(f"[yellow]⚠️  {escape_markup(action)}: {escape_markup(e)}[/yellow]")
     except Exception as e:
-        console.print(f"[yellow]⚠️  {action}: {e}[/yellow]")
+        console.print(f"[yellow]⚠️  {escape_markup(action)}: {escape_markup(e)}[/yellow]")
     return None
 
 
